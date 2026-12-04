@@ -2,6 +2,7 @@ import os
 
 from dotenv import load_dotenv
 from google import genai
+
 from scraper import scrape_website
 
 load_dotenv()
