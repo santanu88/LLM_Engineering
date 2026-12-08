@@ -1,6 +1,6 @@
 import json
 
-from IPython.display import Markdown, display
+from IPython.display import Markdown, display, update_display
 from openai import OpenAI
 
 from scraper import fetch_website_contents, fetch_website_links
@@ -116,3 +116,24 @@ def create_brochure(company_name, url):
 
 
 create_brochure("HuggingFace", "https://huggingface.co")
+
+
+##stream
+
+
+def stream_brochure(company_name, url):
+    stream = openAI.chat.completions.create(
+        model=MODEL,
+        messages=[
+            {"role": "system", "content": brochure_system_prompt},
+            {"role": "user", "content": get_brochure_user_prompt(company_name, url)},
+        ],
+        stream=True,  # we get back the stream object not the respone obeject na we iterate  for chunk in stream:  we get back each chunk fom the llm
+    )
+    response = ""
+    display_handle = display(Markdown(""), display_id=True)
+    for chunk in stream:
+        response += chunk.choices[0].delta.content or ""
+        update_display(Markdown(response), display_id=display_handle.display_id)
+
+        stream_brochure("HuggingFace", "https://huggingface.co")
